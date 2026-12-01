@@ -6,6 +6,7 @@ import Modules from './Modules.jsx'
 import Motion from './Motion.jsx'
 import { useAccountRecord, RecordNotice } from './AccountRecord.jsx'
 import { pages } from './pages.js'
+import './testConnection';
 
 import { treks } from './treks.js'
 import TrekDetail from './TrekDetail.jsx'
