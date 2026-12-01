@@ -82,3 +82,59 @@
   .login-page aside h2 { font-size: 1.6rem; max-width: none; margin: .6rem 0; }
   .login-page section { margin: auto; }
 }
+
+.travel-preferences {
+    margin: 20px 0;
+}
+
+.preference-category {
+    margin: 18px 0;
+}
+
+.preference-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.login-page .preference {
+    width: auto;
+    padding: 9px 16px;
+    border: 1px solid #50836c;
+    border-radius: 25px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-page .preference:hover {
+    background: #d9eee1;
+    color: #164c35;
+    transform: translateY(-2px);
+}
+
+.login-page .preference.selected {
+    background: #164c35;
+    color: white;
+    border-color: #164c35;
+}
+
+.recommendation-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 8px;
+    cursor: pointer;
+}
+
+.login-page .recommendation-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: #164c35;
+}
+
+.travel-preferences small {
+    opacity: 0.75;
+    font-size: 12px;
+}
