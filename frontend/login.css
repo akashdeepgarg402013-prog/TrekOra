@@ -1,0 +1,84 @@
+.login-page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(22rem, 1fr);
+  background: var(--bg-main, #F7F7F2);
+  color: var(--text-primary, #24332B);
+}
+.login-page aside {
+  background: linear-gradient(0deg, #0b221bd9, transparent 70%), url('/trail-photos/hampta.webp') center/cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--surface-white, #FFFFFF);
+  padding: clamp(2rem, 5vw, 6rem);
+}
+.login-page aside span { font: bold 2rem Georgia; }
+.login-page aside h2 { color: var(--surface-white, #FFFFFF); font: normal clamp(2.4rem, 6vw, 5rem)/1 Georgia; max-width: 10ch; }
+.login-page section {
+  align-self: center;
+  padding: clamp(1.3rem, 4vw, 4rem);
+  max-width: 42rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.login-page h1 { font: normal clamp(2rem, 4vw, 3.5rem)/1 Georgia; margin: 0 0 1.3rem; }
+.login-page form, .login-page label { display: grid; gap: .4rem; }
+.login-page form { gap: .85rem; }
+.login-page input:not([type=checkbox]),
+.login-page select {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border, #D5DDD7);
+  border-radius: 12px;
+  padding: .7rem .85rem;
+  background: var(--surface-white, #FFFFFF);
+  color: var(--text-primary, #24332B);
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.login-page input:not([type=checkbox]):focus,
+.login-page select:focus {
+  outline: none;
+  border-color: var(--brand-accent, #008080);
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(0, 128, 128, 0.14));
+}
+.login-page fieldset { display: flex; flex-wrap: wrap; gap: .45rem; border: 0; padding: 0; }
+.login-page legend { margin-bottom: .4rem; }
+.login-page fieldset label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  border: 1px solid var(--input-border, #D5DDD7);
+  background: var(--surface-white, #FFFFFF);
+  padding: .3rem .65rem;
+  border-radius: 1rem;
+  font-size: .9rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.login-page fieldset label:has(input:checked) {
+  border-color: var(--brand-secondary, #489E88);
+  background: var(--brand-soft, #C7DEC7);
+}
+.login-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.login-page button {
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  padding: .75rem 1rem;
+  background: var(--brand-primary, #004040);
+  color: var(--surface-white, #FFFFFF);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.login-page button:hover:enabled { background: var(--brand-accent, #008080); }
+.login-page button:disabled { opacity: .5; cursor: default; }
+.login-page p { margin: .15rem 0; }
+.login-page [role=status] { margin-top: .8rem; }
+@media (max-width: 750px) {
+  .login-page { display: block; }
+  .login-page aside { min-height: 7rem; background-position: 50% 40%; padding: 1rem 1.4rem; }
+  .login-page aside h2 { font-size: 1.6rem; max-width: none; margin: .6rem 0; }
+  .login-page section { margin: auto; }
+}

@@ -1,0 +1,77 @@
+.india-atlas .atlas-toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.4fr) minmax(12rem, 1fr) auto;
+  align-items: end;
+  gap: .8rem;
+  margin-bottom: 1rem;
+}
+.india-atlas .atlas-field {
+  display: grid;
+  gap: .3rem;
+  min-width: 0;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.india-atlas .atlas-field input, .india-atlas .atlas-field select {
+  min-width: 0;
+  width: 100%;
+  height: 2.8rem;
+  padding: .55rem .85rem;
+  border: 1px solid var(--input-border, #D5DDD7);
+  border-radius: 12px;
+  background-color: var(--surface-white, #FFFFFF);
+  color: var(--text-primary, #24332B);
+  box-shadow: none;
+  font: 400 1rem/1.35 Arial, sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.india-atlas .atlas-field input:focus, .india-atlas .atlas-field select:focus {
+  outline: none;
+  border-color: var(--brand-accent, #008080);
+  box-shadow: 0 0 0 3px var(--focus-ring, rgba(0, 128, 128, 0.14));
+}
+.india-atlas .atlas-field select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #4b654e 50%), linear-gradient(135deg, #4b654e 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: calc(100% - 17px) 51%, calc(100% - 12px) 51%;
+  background-size: 5px 5px;
+  padding-right: 2rem;
+}
+.india-atlas .atlas-search {
+  min-height: 2.8rem;
+  padding: .55rem 1.45rem;
+  border: 0;
+  border-radius: 12px;
+  color: var(--surface-white, #FFFFFF);
+  background: var(--brand-primary, #004040);
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+.india-atlas .atlas-search:hover { background: var(--brand-accent, #008080); }
+.india-atlas .atlas-place-pin {
+  border-radius: 50%;
+  background: #ae512f;
+  border: 2px solid #fffdf5;
+  box-shadow: 0 0 0 1px #884024, 0 2px 6px #273a3490;
+}
+.india-atlas .atlas-popup { display: grid; gap: .22rem; min-width: 9rem; font-size: .9rem; color: #273a2c; }
+.india-atlas .atlas-popup strong { font: 600 1.1rem/1.2 Georgia, serif; }
+.india-atlas .atlas-popup span, .india-atlas .atlas-count { color: #4d6050; }
+.india-atlas .atlas-popup a, .india-atlas .atlas-details a, .india-atlas .note a {
+  color: #24513c;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.india-atlas .atlas-details { padding: .35rem .6rem .75rem; }
+.india-atlas .atlas-details p { margin: 0 0 .45rem; }
+.india-atlas .atlas-details a { display: inline-block; margin: .15rem .8rem .15rem 0; font-size: .9rem; }
+.india-atlas .map-directory { scrollbar-gutter: stable; }
+.india-atlas .map-directory li button { gap: .18rem; min-height: 44px; }
+.india-atlas .map-directory li button[aria-expanded="true"] { background: #e4eadc; }
+@media (max-width: 720px) {
+  .india-atlas .atlas-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .india-atlas .atlas-field:first-child { grid-column: 1 / -1; }
+  .india-atlas .atlas-search { padding-inline: 1rem; }
+  .india-atlas .map-directory { max-height: min(32rem, 80vh); }
+}

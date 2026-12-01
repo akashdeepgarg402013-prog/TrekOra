@@ -1,0 +1,58 @@
+Trackora landscape sources
+
+Elevation of the Ama Dablam massif
+
+The relief grid was sampled from Mapzen / Tilezen Terrain Tiles (Terrarium, zoom 12).
+The tiles covering this region identify SRTM (NASA/USGS) and GMTED2010
+(USGS and NGA) as elevation sources. The sampled grid was rotated and
+scaled, then blended with the authored valley to accommodate the trail.
+
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm
+https://pubs.usgs.gov/of/2011/1073/
+
+
+Trackora photographic mountain horizon
+
+The images sky/khumbu-horizon.webp and sky/khumbu-horizon-low.webp
+combine the following two photographs.
+
+“Panorama Khumbu Glacier” by Goutam1962, via Wikimedia Commons.
+Source: https://commons.wikimedia.org/wiki/File:Panorama_Khumbu_Glacier.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: extracted the mountain skyline, adjusted aerial haze and color,
+remapped the range for this illustrative scene, and resized and encoded it.
+
+“Champagne Castle 1” by Greg Zaal, via Poly Haven.
+Source: https://polyhaven.com/a/champagne_castle_1
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Changes: rotated and cropped the spherical sunrise photograph, adjusted
+its lower horizon, and composited the Himalayan skyline into it.
+
+The adapted panoramic images are licensed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Terrain photographs and displacement maps, distributed by Poly Haven under CC0 1.0.
+License: https://polyhaven.com/license
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+bedrock.webp — Marble Cliff 01 — https://polyhaven.com/a/marble_cliff_01
+strata.webp — Cliff Side — https://polyhaven.com/a/cliff_side
+talus.webp — Aerial Rocks 01 — https://polyhaven.com/a/aerial_rocks_01
+meadow.webp — Aerial Grass Rock — https://polyhaven.com/a/aerial_grass_rock
+scree.webp — Rocky Trail — https://polyhaven.com/a/rocky_trail
+snow.webp — Snow 01 — https://polyhaven.com/a/snow_01
+turf.webp — Leafy Grass — https://polyhaven.com/a/leafy_grass
+
+Trackora's derivatives combine the color-graded diffuse scan (RGB) and its corresponding
+displacement scan (alpha) in each mipmapped surface texture.
+
+Bridge timber albedo
+Wood Planks Dirt, Poly Haven
+https://polyhaven.com/a/wood_planks_dirt
+Released under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+Source image: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_planks_dirt/wood_planks_dirt_diff_1k.jpg
+Downsampled and encoded as WebP for this project.

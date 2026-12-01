@@ -1,0 +1,33 @@
+.mood-picker {
+  color: #283b31;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  background: #fffefa;
+  border: 1px solid #ddded4;
+  box-shadow: 0 10px 30px -22px #173a2b65;
+  border-radius: 22px;
+  padding: clamp(16px, 2.7vw, 32px) clamp(12px, 2.2vw, 27px) 0;
+}
+.mood-picker header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mood-picker h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 750 clamp(1.05rem, 2vw, 1.38rem)/1.2 Arial, sans-serif; letter-spacing: -.035em; }
+.mood-picker h2::before { content: ''; width: 4px; height: 19px; background: linear-gradient(#bb4a58, #e57b38); border-radius: 3px; }
+.mood-picker header > span { color: #96354c; background: #fff1f1; border: 1px solid #f4d6d9; padding: 4px 9px; border-radius: 100px; white-space: nowrap; font-size: .81rem; font-weight: 700; }
+.mood-picker ul { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 3px; list-style: none; margin: 0; padding: 21px 0 19px; align-content: center; }
+.mood-picker li { min-width: 0; }
+.mood-picker li a { display: grid; justify-items: center; gap: 7px; text-align: center; height: 100%; font-weight: 650; line-height: 1.15; border-radius: 10px; }
+.mood-label { font-size: clamp(.78rem, 1.25vw, .9rem); text-wrap: balance; max-width: 105px; }
+.mood-picture { --tint: #dfebfb; display: grid; align-items: center; justify-items: center; width: clamp(52px, 5.3vw, 76px); aspect-ratio: 1; border-radius: 30%; background: linear-gradient(135deg, #ffffffa8, transparent), var(--tint); border: 1px solid white; box-shadow: 0 4px 9px color-mix(in srgb, var(--tint) 75%, transparent); transition: transform .15s ease; }
+.mood-picture img { width: 61%; height: 61%; border-radius: 50%; object-fit: cover; }
+.mood-picker li:nth-child(4n+2) .mood-picture { --tint: #ffdfcc; }
+.mood-picker li:nth-child(4n+3) .mood-picture { --tint: #d7f0df; }
+.mood-picker li:nth-child(4n) .mood-picture { --tint: #e9ddf9; }
+.mood-picker li a:hover .mood-picture, .mood-picker li a:focus-visible .mood-picture { transform: translateY(-3px); }
+.mood-picker li a[aria-current] .mood-picture { outline: 2px solid #476a54; outline-offset: 2px; }
+.mood-picker li a:hover .mood-label, .mood-picker li a[aria-current] .mood-label { text-decoration: underline; text-underline-offset: 3px; }
+.mood-expand { align-self: center; display: flex; align-items: center; gap: 9px; padding: 8px 18px; border: 0; border-radius: 100px 100px 0 0; background: #f4f2e8; color: #71482c; font-size: .81rem; font-weight: 700; }
+.mood-expand i { width: 7px; height: 7px; border: solid #a24f2d; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.mood-expand[aria-expanded="true"] i { transform: translateY(2px) rotate(225deg); }
+@media (max-width: 460px) { .mood-picker ul { gap: 14px 2px; } .mood-picker header > span { font-size: .75rem; } }
+@media (max-width: 305px) { .mood-picker ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .mood-picture { transition: none; } }
