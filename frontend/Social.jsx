@@ -130,10 +130,89 @@ export default function Social({ user, page, matches }) {
   const friends = links.filter(f => f.status==='friend')
   const rooms = home.data?.rooms || []
   const selected = rooms.find(r => r.id===roomId)
+  const [groupOwner, setGroupOwner] = useState(null)
+
+useEffect(() => {
+    let active = true
+
+    setGroupOwner(null)
+
+    if (selected?.title) {
+        socialRpc('group_owner', {
+            chat: selected.id
+        }).then(owner => {
+            if (active) {
+                setGroupOwner({
+                    room: selected.id,
+                    person: owner
+                })
+            }
+        }).catch(e => {
+            if (active) setError(e.message)
+        })
+    }
+
+    return () => { active = false }
+
+}, [selected?.id, selected?.title])
+
+const isOwner =
+    groupOwner?.room === selected?.id &&
+    groupOwner?.person === user.id
   async function act(fn) {
     setBusy(true); setError('')
     try { await fn(); await home.refresh() } catch(e) { setError(e.message) } finally { setBusy(false) }
   }
+  function renameGroup() {
+    const name = window.prompt(
+        'Enter new group name:',
+        selected.title
+    )
+
+    if (!name?.trim()) return
+
+    act(async () => {
+        await socialRpc('manage_group', {
+            chat: selected.id,
+            action: 'rename',
+            new_title: name.trim()
+        })
+    })
+}
+
+function deleteGroup() {
+    if (!window.confirm(
+        'Permanently delete this group and all its messages?'
+    )) return
+
+    act(async () => {
+        await socialRpc('manage_group', {
+            chat: selected.id,
+            action: 'delete'
+        })
+
+        setRoom(null)
+        setInviteRoom(null)
+    })
+}
+
+function leaveGroup() {
+    const message = isOwner
+        ? 'Leave this group? Ownership will transfer to another member.'
+        : 'Are you sure you want to leave this group?'
+
+    if (!window.confirm(message)) return
+
+    act(async () => {
+        await socialRpc('manage_group', {
+            chat: selected.id,
+            action: 'leave'
+        })
+
+        setRoom(null)
+        setInviteRoom(null)
+    })
+}
   const dm = person => act(async () => setRoom(await socialRpc('dm',{peer:person})))
   const friend = (peer,action) => act(async () => { await socialRpc('friend',{peer,action}); await matches.refresh() })
   function row(p) {
@@ -185,6 +264,43 @@ export default function Social({ user, page, matches }) {
             />
         )}
     </div>
+)}
+{selected?.title && (
+    <section className="social-card group-management">
+
+        <h3>Group Settings</h3>
+
+        <div className="group-actions">
+
+            {isOwner && (
+                <>
+                    <button
+                        disabled={busy}
+                        onClick={renameGroup}
+                    >
+                        Rename Group
+                    </button>
+
+                    <button
+                        className="danger-button"
+                        disabled={busy}
+                        onClick={deleteGroup}
+                    >
+                        Delete Group
+                    </button>
+                </>
+            )}
+
+            <button
+                className="leave-button"
+                disabled={busy}
+                onClick={leaveGroup}
+            >
+                Leave Group
+            </button>
+
+        </div>
+    </section>
 )}
     {selected && <Chat key={selected.id} room={selected} user={user} dm={dm}/>}
   </div>
