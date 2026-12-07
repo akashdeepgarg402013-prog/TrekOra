@@ -92,10 +92,52 @@ export function JoinInvite({ joined }) {
       await joined(id)
     } catch(e) {setError(e.message)} finally {setBusy(false)}
   }
-  return <section className="social-card"><h2>Join a group</h2>
-    <button onClick={()=>{setError('');setScanning(!scanning)}}>{scanning?'Stop camera':'Scan QR code'}</button>
-    {scanning && <video className="qr-camera" ref={video} muted playsInline />}
-    <form onSubmit={join}><label>Group invite link<input type="url" required value={link} onChange={e=>setLink(e.target.value)} /></label>
-    <button disabled={busy || !link.trim()}>Join group</button></form>{error && <p role="alert">{error}</p>}
-  </section>
+return (
+    <section className="social-card">
+        <h2>Join a group</h2>
+
+        <form onSubmit={join}>
+            <label>
+                Group invite link
+                <input
+                    type="url"
+                    required
+                    value={link}
+                    placeholder="Paste group invite link"
+                    onChange={e => setLink(e.target.value)}
+                />
+            </label>
+
+            <div className="group-join-buttons">
+                <button
+                    type="button"
+                    onClick={() => {
+                        setError('');
+                        setScanning(!scanning);
+                    }}
+                >
+                    {scanning ? 'Stop camera' : 'Scan QR Code'}
+                </button>
+
+                <button
+                    type="submit"
+                    disabled={busy || !link.trim()}
+                >
+                    Join Group
+                </button>
+            </div>
+        </form>
+
+        {scanning && (
+            <video
+                className="qr-camera"
+                ref={video}
+                muted
+                playsInline
+            />
+        )}
+
+        {error && <p role="alert">{error}</p>}
+    </section>
+)
 }

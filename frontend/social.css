@@ -22,3 +22,21 @@
 
 .group-qr,.qr-camera { display:block; max-width:100%; height:auto; margin:16px 0; }
 .qr-camera { width:440px; background:#183c35; border-radius:12px; }
+.group-join-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.group-join-buttons button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    min-height: 42px;
+}
+
+.group-share-panel {
+    display: grid;
+    gap: 15px;
+}

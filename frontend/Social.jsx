@@ -157,7 +157,7 @@ export default function Social({ user, page, matches }) {
       <h3>Your friends</h3>{friends.length ? friends.map(row) : <p>Your accepted friends will appear here.</p>}</section>}
     {page==='groups' && <JoinInvite joined={async id=>{setRoom(id);setInviteRoom(null);await home.refresh()}} />}
     {page==='groups' && <section className="social-card"><h2>Create a group</h2><form onSubmit={e => {e.preventDefault();act(async () => {
-      const id=await socialRpc('group',{title:group.trim(),people:members});setGroup('');setMembers([]);setRoom(id);setInviteRoom(id)
+      const id=await socialRpc('group',{title:group.trim(),people:members});setGroup('');setMembers([]);setRoom(id);setInviteRoom(null)
     })}}><label>Group name<input required maxLength={80} value={group} onChange={e=>setGroup(e.target.value)}/></label>
       <fieldset><legend>Choose friends (optional)</legend>{friends.map(f=><label key={f.person}><input type="checkbox" checked={members.includes(f.person)}
         onChange={e=>setMembers(e.target.checked?[...members,f.person]:members.filter(id=>id!==f.person))}/>{f.name}</label>)}
@@ -165,8 +165,27 @@ export default function Social({ user, page, matches }) {
       <button disabled={busy || !group.trim()}>Create group</button></form></section>}
     <section className="social-card"><h2>Conversations</h2>{rooms.length ? rooms.map(r=><button className="room-link" aria-pressed={r.id===roomId}
       key={r.id} onClick={()=>setRoom(r.id)}>{r.title || r.members.find(m=>m.person!==user.id)?.name}</button>) : <p>Your group and private chats will appear here.</p>}</section>
-    {selected?.title && (inviteRoom===selected.id ? <ShareInvite key={selected.id} room={selected.id}/> :
-      <button className="button outline" onClick={()=>setInviteRoom(selected.id)}>Show group invite QR</button>)}
+    {page === 'groups' && selected?.title && (
+    <div className="group-share-panel">
+        <button
+            className="button outline"
+            onClick={() => setInviteRoom(
+                inviteRoom === selected.id ? null : selected.id
+            )}
+        >
+            {inviteRoom === selected.id
+                ? 'Hide Invite QR'
+                : 'Show Invite QR'}
+        </button>
+
+        {inviteRoom === selected.id && (
+            <ShareInvite
+                key={selected.id}
+                room={selected.id}
+            />
+        )}
+    </div>
+)}
     {selected && <Chat key={selected.id} room={selected} user={user} dm={dm}/>}
   </div>
 }
