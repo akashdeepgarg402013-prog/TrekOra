@@ -1,140 +1,328 @@
-.login-page {
-  min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(16rem, 1fr) minmax(22rem, 1fr);
-  background: var(--bg-main, #F7F7F2);
-  color: var(--text-primary, #24332B);
-}
-.login-page aside {
-  background: linear-gradient(0deg, #0b221bd9, transparent 70%), url('/trail-photos/hampta.webp') center/cover;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--surface-white, #FFFFFF);
-  padding: clamp(2rem, 5vw, 6rem);
-}
-.login-page aside span { font: bold 2rem Georgia; }
-.login-page aside h2 { color: var(--surface-white, #FFFFFF); font: normal clamp(2.4rem, 6vw, 5rem)/1 Georgia; max-width: 10ch; }
-.login-page section {
-  align-self: center;
-  padding: clamp(1.3rem, 4vw, 4rem);
-  max-width: 42rem;
-  width: 100%;
-  box-sizing: border-box;
-}
-.login-page h1 { font: normal clamp(2rem, 4vw, 3.5rem)/1 Georgia; margin: 0 0 1.3rem; }
-.login-page form, .login-page label { display: grid; gap: .4rem; }
-.login-page form { gap: .85rem; }
-.login-page input:not([type=checkbox]),
-.login-page select {
-  font: inherit;
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--input-border, #D5DDD7);
-  border-radius: 12px;
-  padding: .7rem .85rem;
-  background: var(--surface-white, #FFFFFF);
-  color: var(--text-primary, #24332B);
-  box-shadow: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.login-page input:not([type=checkbox]):focus,
-.login-page select:focus {
-  outline: none;
-  border-color: var(--brand-accent, #008080);
-  box-shadow: 0 0 0 3px var(--focus-ring, rgba(0, 128, 128, 0.14));
-}
-.login-page fieldset { display: flex; flex-wrap: wrap; gap: .45rem; border: 0; padding: 0; }
-.login-page legend { margin-bottom: .4rem; }
-.login-page fieldset label {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  border: 1px solid var(--input-border, #D5DDD7);
-  background: var(--surface-white, #FFFFFF);
-  padding: .3rem .65rem;
-  border-radius: 1rem;
-  font-size: .9rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-.login-page fieldset label:has(input:checked) {
-  border-color: var(--brand-secondary, #489E88);
-  background: var(--brand-soft, #C7DEC7);
-}
-.login-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.login-page button {
-  font: inherit;
-  border: 0;
-  border-radius: 12px;
-  padding: .75rem 1rem;
-  background: var(--brand-primary, #004040);
-  color: var(--surface-white, #FFFFFF);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.login-page button:hover:enabled { background: var(--brand-accent, #008080); }
-.login-page button:disabled { opacity: .5; cursor: default; }
-.login-page p { margin: .15rem 0; }
-.login-page [role=status] { margin-top: .8rem; }
-@media (max-width: 750px) {
-  .login-page { display: block; }
-  .login-page aside { min-height: 7rem; background-position: 50% 40%; padding: 1rem 1.4rem; }
-  .login-page aside h2 { font-size: 1.6rem; max-width: none; margin: .6rem 0; }
-  .login-page section { margin: auto; }
+.trek-auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f5f7f3;
+    color: #173c2b;
 }
 
-.travel-preferences {
-    margin: 20px 0;
+.trek-auth * {
+    box-sizing: border-box;
 }
 
-.preference-category {
-    margin: 18px 0;
+.trek-auth-brand {
+    background: linear-gradient(145deg, #071e16, #245b40);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
 }
 
-.preference-options {
+.trek-auth-brand h1 {
+    font-size: 56px;
+    margin-bottom: 30px;
+}
+
+.trek-auth-brand h2 {
+    font-size: 42px;
+    line-height: 1.2;
+}
+
+.trek-auth-brand p {
+    font-size: 18px;
+    opacity: 0.8;
+}
+
+.trek-auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 25px;
+}
+
+.trek-auth-form {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.trek-auth-form h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.trek-auth-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.trek-auth-form input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #c8d5cc;
+    border-radius: 9px;
+    background: white;
+    color: #173c2b;
+    font-size: 15px;
+}
+
+.trek-auth-form input:focus {
+    outline: 2px solid #43805b;
+}
+
+.trek-preferences {
+    padding: 20px;
+    background: #eaf0e9;
+    border-radius: 12px;
+}
+
+.trek-preferences h2 {
+    font-size: 20px;
+}
+
+.trek-category {
+    margin-top: 20px;
+}
+
+.trek-category h3 {
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.trek-options {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-.login-page .preference {
-    width: auto;
-    padding: 9px 16px;
-    border: 1px solid #50836c;
-    border-radius: 25px;
-    background: transparent;
-    color: inherit;
+.trek-option {
+    padding: 9px 14px;
+    border: 1px solid #91ad99;
+    border-radius: 30px;
+    background: white;
+    color: #245b40;
     cursor: pointer;
     transition: 0.2s;
 }
 
-.login-page .preference:hover {
-    background: #d9eee1;
-    color: #164c35;
-    transform: translateY(-2px);
+.trek-option:hover {
+    background: #d6e6da;
 }
 
-.login-page .preference.selected {
-    background: #164c35;
+.trek-option.active {
+    background: #245b40;
+    border-color: #245b40;
     color: white;
-    border-color: #164c35;
 }
 
-.recommendation-toggle {
-    display: flex;
+.trek-auth-form .trek-consent {
+    flex-direction: row;
     align-items: center;
-    gap: 10px;
-    margin: 20px 0 8px;
+    font-size: 13px;
+    margin-top: 24px;
+}
+
+.trek-consent input {
+    width: 18px;
+    height: 18px;
+    accent-color: #245b40;
+    flex-shrink: 0;
+}
+
+.trek-primary {
+    padding: 15px;
+    background: #245b40;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-size: 16px;
     cursor: pointer;
 }
 
-.login-page .recommendation-toggle input {
-    width: 18px;
-    height: 18px;
-    accent-color: #164c35;
+.trek-primary:hover {
+    background: #173e2b;
 }
 
-.travel-preferences small {
-    opacity: 0.75;
-    font-size: 12px;
+.trek-primary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.trek-secondary {
+    border: none;
+    background: transparent;
+    color: #245b40;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.trek-secondary:hover {
+    text-decoration: underline;
+}
+
+.trek-message {
+    padding: 12px;
+    background: #e2ebe3;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.trek-auth-logout {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: #245b40;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    cursor: pointer;
+}
+
+.trek-auth-loading {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #071e16;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .trek-auth {
+        grid-template-columns: 1fr;
+    }
+
+    .trek-auth-brand {
+        padding: 30px;
+    }
+
+    .trek-auth-brand h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .trek-auth-brand h2 {
+        font-size: 24px;
+    }
+
+    .trek-auth-panel {
+        padding: 30px 20px;
+    }
+}
+.trek-auth.trek-profile-setup { grid-template-columns: 1fr; }
+.trek-auth-switch { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #e2ebe3; }
+.trek-auth-switch button { flex: 1; border: 0; border-radius: 7px; padding: 10px; background: transparent; }
+.trek-auth-switch button[aria-pressed="true"], .trek-option[aria-pressed="true"] { background: #245b40; color: white; }
+.trek-preferences fieldset { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
+.trek-preferences legend { font-weight: bold; text-transform: capitalize; margin-bottom: 8px; }
+
+.trek-auth-panel {
+    background: radial-gradient(ellipse at top right, #dce9df, transparent 68%), #edf1ea;
+}
+
+.trek-account-card {
+    --card-padding: clamp(18px, 2.4vw, 38px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    max-width: 680px;
+    padding: 0 var(--card-padding) var(--card-padding);
+    overflow: hidden;
+    background: #fffefa;
+    border: 1px solid #cbd9cd;
+    border-radius: 22px;
+    box-shadow: 0 16px 48px #143d2512;
+}
+
+.trek-account-card > * { grid-column: 1 / -1; }
+.trek-account-card > h1 {
+    display: flex;
+    align-items: end;
+    margin: 0 calc(0px - var(--card-padding)) 4px;
+    min-height: clamp(110px, 11vw, 174px);
+    padding: 24px var(--card-padding);
+    background: linear-gradient(0deg, #08291fe8, #08291f12), url('/hampta.webp') center 48% / cover;
+    color: #fff;
+    font-size: clamp(30px, 2.6vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -.035em;
+}
+
+.trek-account-card > .trek-secondary { grid-column: auto; }
+.trek-account-card > .trek-secondary:only-of-type,
+.trek-account-card > .trek-secondary:last-child:not(.trek-secondary + .trek-secondary) { grid-column: 1 / -1; }
+
+@media (min-width: 769px) {
+    .trek-auth { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); }
+}
+
+@media (min-width: 540px) {
+    .trek-account-card[data-mode="register"] > label:has(input[type="email"]),
+    .trek-account-card[data-mode="register"] > label:has(input[type="password"]) { grid-column: auto; }
+}
+
+@media (max-width: 768px) {
+    .trek-auth-panel { padding: 20px clamp(10px, 3vw, 24px); }
+    .trek-auth-brand { padding: 22px; }
+    .trek-auth-brand h1, .trek-auth-brand p { margin: 6px 0; }
+}
+
+@media (max-width: 380px) {
+    .trek-account-card > .trek-secondary { grid-column: 1 / -1; }
+}
+
+.trek-auth-brand {
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: clamp(28px, 4vw, 66px);
+    background: linear-gradient(180deg, #051b2480 0%, transparent 30%, #061b1c14 46%, #061b1ce8 89%),
+        url('/kedarkantha.webp') center / cover, #153c36;
+}
+.trek-auth-brand h1 {
+    margin: 0 0 auto;
+    font-size: clamp(34px, 3.2vw, 52px);
+    line-height: 1;
+    color: white;
+}
+.trek-auth-brand h2 {
+    max-width: 12ch;
+    margin: 0;
+    font-size: clamp(40px, 4.3vw, 70px);
+    line-height: 1.02;
+    text-wrap: balance;
+    color: white;
+}
+.trek-auth-brand p { max-width: 32ch; margin: 16px 0 0; line-height: 1.5; opacity: 1; }
+@media (max-width: 768px) {
+    .trek-auth-brand { min-height: 215px; padding: 22px; background-position: center 47%; }
+    .trek-auth-brand h1 { font-size: 30px; }
+    .trek-auth-brand h2 { max-width: 22ch; margin-top: 28px; font-size: 30px; }
+    .trek-auth-brand p { max-width: none; margin-top: 6px; font-size: 14px; }
+}
+
+@media (min-width: 769px) {
+    .trek-auth-brand {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        height: 100dvh;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background-image: linear-gradient(180deg, #051b2480, #061b1c88 50%, #061b1c52), url('/kedarkantha.webp');
+    }
+    .trek-auth-brand h1 {
+        position: absolute;
+        top: clamp(20px, 4vh, 52px);
+        left: clamp(28px, 4vw, 66px);
+        margin: 0;
+    }
 }

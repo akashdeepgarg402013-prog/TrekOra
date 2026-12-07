@@ -1,0 +1,24 @@
+.trek-social { display:grid; gap:18px; max-width:850px; margin:28px auto 50px; color:#183c35; }
+.trek-social nav { display:flex; justify-content:flex-start; flex-wrap:wrap; }
+.trek-social nav a[aria-current=page] { border-bottom:2px solid #276956; }
+.social-card { background:#fffefa; padding:clamp(16px,3vw,32px); border:1px solid #cedcd2; border-radius:16px; min-width:0; }
+.social-card h2 { font-size:clamp(24px,4vw,34px); }
+.social-card h3 { font-size:22px; margin:24px 0 6px; }
+.social-card form { display:grid; gap:12px; margin-top:15px; }
+.social-card label { display:block; margin:8px 0; }
+.social-card input:not([type=checkbox]),.social-card textarea { display:block; width:100%; padding:10px; margin-top:5px; border:1px solid #9ab6ab; border-radius:7px; font:inherit; }
+.social-card button { background:#235748; color:white; border:0; border-radius:8px; padding:8px 14px; justify-self:start; }
+.social-card button:disabled { opacity:.55; }
+.social-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; }
+.social-row small { color:#556b60; }
+.match-item { border-top:1px solid #cfdbd0; padding:12px 0; }
+.room-link { margin:12px 8px 0 0; }
+.room-link[aria-pressed=true] { outline:3px solid #9ebdb0; }
+.chat-feed { display:flex; flex-direction:column; align-items:flex-start; max-height:55vh; overflow:auto; padding:12px; margin:12px 0; background:#eff5ef; }
+.chat-bubble { border-radius:10px; background:white; padding:10px 14px; margin:4px 0; max-width:85%; overflow-wrap:anywhere; }
+.chat-bubble.mine { align-self:flex-end; background:#d2e5dc; }
+.chat-bubble p { margin:4px 0; white-space:pre-wrap; }
+.chat-photo { display:block; width:auto; max-width:100%; max-height:300px; margin-top:6px; }
+
+.group-qr,.qr-camera { display:block; max-width:100%; height:auto; margin:16px 0; }
+.qr-camera { width:440px; background:#183c35; border-radius:12px; }

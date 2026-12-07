@@ -1,4 +1,7 @@
 import Login from './Login.jsx'
+import Social, { Notifications, loadMatches } from './Social.jsx'
+import { useSocialFeed } from './social-api.js'
+const emptyMatches = async () => []
 import React, { lazy, Suspense, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
@@ -31,7 +34,10 @@ const featuredPages = [
   ['community', 'Share the trail', 'Draft a trip invite or jot down notes from your trek.', 'Open community'],
 ]
 
-function App() {
+function App({ user }) {
+  const matches = useSocialFeed(user ? loadMatches : emptyMatches, 60000)
+  const unread = matches.data?.filter(item => item.unread).length || 0
+  const socialPage = ['friends', 'groups'].includes(page)
   const [menuOpen, setMenuOpen] = useState(false)
   const planRecord = useAccountRecord('trackora-plan', [])
   const plan = planRecord.value
@@ -54,6 +60,7 @@ function App() {
         {!page && <button className="journey-menu" aria-expanded={menuOpen} aria-controls="main-links" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close menu' : 'Menu'}</button>}
         <nav id="main-links" className={menuOpen ? 'menu-open' : undefined} aria-label="Main navigation">
           {mainNav.map(([path, label]) => link(path, label))}
+          {user && link('notifications', unread ? `Notifications (${unread})` : 'Notifications')}
           <details className="more">
             <summary>Trek tools</summary>
             <div>{morePages.map(path => link(path, pages[path][0]))}</div>
@@ -62,7 +69,7 @@ function App() {
         </nav>
       </header>
       <main className="shell">
-        <p role="status" style={{fontSize:"0.85rem",padding:"8px 0"}}>Guest demo · Your plans and expenses are saved on this browser only.</p>
+        <p role="status" style={{fontSize:"0.85rem",padding:"8px 0"}}>{user ? '' : 'Guest demo · '}Your plans and expenses are saved on this browser only.</p>
         {!page && <>
           <Suspense fallback={<div className="journey-viewport" aria-busy="true" aria-label="Loading mountain trail"><img className="journey-backdrop" src="/hero.webp" alt="" /></div>}>
             <MountainScene />
@@ -100,7 +107,7 @@ function App() {
           <a className="button outline" href="/plan/" aria-current={!isExpenses ? 'page' : undefined}>Saved places</a>
           <a className="button outline" href="/plan/expenses/" aria-current={isExpenses ? 'page' : undefined}>Trip expenses</a>
         </nav>}
-        {(isPlan || activeTrek || page === 'explore' || page === 'friends') && <RecordNotice record={planRecord} label="saved places" />}
+        {(isPlan || activeTrek || page === 'explore') && <RecordNotice record={planRecord} label="saved places" />}
         {page === 'explore' && <Suspense fallback={<p role="status">Loading Explore India…</p>}>
           <ExploreIndia plan={plan} saveDisabled={!planRecord.editable} toggleTrail={toggleTrail} />
         </Suspense>}
@@ -131,8 +138,10 @@ function App() {
           </Suspense>}
         </section>}
         {page === 'trek-map' && <Suspense fallback={<p>Loading map…</p>}><IndiaMap /></Suspense>}
-        {(page === 'friends' || page === 'groups') && <section className="panel"><p>Live friends and shared trips require account authentication and are unavailable in guest mode.</p></section>}
-        {title && page !== 'friends' && !ownHero && page !== 'plan' && page !== 'trek-map' && <Modules page={page} />}
+        {page === 'notifications' && (user ? <Notifications user={user} matches={matches} /> : <p>Sign in to see your notifications.</p>)}
+        {socialPage && (user ? <Social user={user} page={page} matches={matches} /> :
+          <section className="panel"><p>Sign in to find travellers, exchange messages and see your matches.</p></section>)}
+        {title && !socialPage && page !== 'notifications' && !ownHero && page !== 'plan' && page !== 'trek-map' && <Modules page={page} />}
         {activeTrek && <TrekDetail saveDisabled={!planRecord.editable} trek={activeTrek} saved={plan.includes(activeTrek.name)} toggle={() => toggleTrail(activeTrek.name)} />}
         {page && !title && !activeTrek && <section className="trail-section"><h1>Page not found</h1><a className="text-link" href="/">Back to home</a></section>}
       </main>
@@ -147,4 +156,4 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')).render(<Login><App /></Login>)
+createRoot(document.getElementById('root')).render(<Login>{user => <App key={user?.id || 'guest'} user={user} />}</Login>)

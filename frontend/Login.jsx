@@ -2,36 +2,126 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from './supabase.js';
 import './login.css';
 
-const preferenceOptions = {
-    mood: ['Adventure', 'Relaxation', 'Spiritual', 'Exploration', 'Romance'],
-    climate: ['Cold', 'Snowy', 'Pleasant', 'Tropical', 'Warm'],
-    vibe: ['Peaceful', 'Energetic', 'Social', 'Cultural', 'Nature']
+const options = {
+    mood: [
+        'Adventure', 'Relaxation', 'Spiritual',
+        'Exploration', 'Romance'
+    ],
+    climate: [
+        'Cold', 'Snowy', 'Pleasant',
+        'Tropical', 'Warm'
+    ],
+    vibe: [
+        'Peaceful', 'Energetic', 'Social',
+        'Cultural', 'Nature'
+    ]
 };
 
+function hasPreferences(preferences) {
+    return Object.keys(options).every(key =>
+        Array.isArray(preferences?.[key]) && preferences[key].some(value => options[key].includes(value))
+    );
+}
+
+function usePreferences(metadata = {}) {
+    const [preferences, setPreferences] = useState(() =>
+        Object.fromEntries(Object.entries(options).map(([key, values]) =>
+            [key, values.filter(value => Array.isArray(metadata.preferences?.[key]) &&
+                metadata.preferences[key].includes(value))]
+        ))
+    );
+    const [recommendations, setRecommendations] = useState(metadata.recommendations_enabled === true);
+
+    function togglePreference(category, value) {
+        setPreferences(previous => ({
+            ...previous,
+
+            [category]: previous[category].includes(value)
+                ? previous[category].filter(item => item !== value)
+                : [...previous[category], value]
+        }));
+    }
+
+    return { preferences, recommendations, setRecommendations, togglePreference };
+}
+
+function TravelPreferences({ preferences, recommendations, setRecommendations, togglePreference }) {
+    return <section className="trek-preferences">
+        <h2>Travel preferences</h2>
+        <p>Pick at least one option in each group.</p>
+        {Object.entries(options).map(([category, values]) =>
+            <fieldset className="trek-category" key={category}>
+                <legend>{category}</legend>
+                <div className="trek-options">
+                    {values.map(value => <button type="button" key={value}
+                        className="trek-option" aria-pressed={preferences[category].includes(value)}
+                        onClick={() => togglePreference(category, value)}>{value}</button>)}
+                </div>
+            </fieldset>
+        )}
+        <label className="trek-consent"><input type="checkbox" checked={recommendations}
+            onChange={event => setRecommendations(event.target.checked)} />
+            Include me in future traveller matches based on these preferences.
+        </label>
+    </section>;
+}
+
+function CompleteProfile({ user, onSave, onLogout }) {
+    const fields = usePreferences(user.user_metadata);
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState('');
+
+    async function save(event) {
+        event.preventDefault();
+        if (!hasPreferences(fields.preferences)) {
+            setMessage('Select at least one mood, climate and vibe.');
+            return;
+        }
+        setBusy(true);
+        try {
+            const { data, error } = await supabase.auth.updateUser({ data: {
+                preferences: fields.preferences, recommendations_enabled: fields.recommendations
+            } });
+            if (error) throw error;
+            onSave(data.user);
+        } catch (error) {
+            setMessage(error.message || 'Could not save preferences. Please try again.');
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return <div className="trek-auth trek-profile-setup"><div className="trek-auth-panel">
+        <form className="trek-auth-form" onSubmit={save}>
+            <h1>Set up your travel profile</h1>
+            <TravelPreferences {...fields} />
+            {message && <p role="status" className="trek-message">{message}</p>}
+            <button className="trek-primary" disabled={busy}>{busy ? 'Saving…' : 'Save preferences'}</button>
+            <button type="button" className="trek-secondary" disabled={busy} onClick={onLogout}>Sign out</button>
+        </form>
+    </div></div>;
+}
+
 export default function Login({ children }) {
+
+    const [mode, setMode] = useState('register');
     const [session, setSession] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [mode, setMode] = useState('login');
     const [guest, setGuest] = useState(false);
+    const [busy, setBusy] = useState(false);
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [message, setMessage] = useState('');
-    const [busy, setBusy] = useState(false);
 
-    const [preferences, setPreferences] = useState({
-        mood: [],
-        climate: [],
-        vibe: []
-    });
-
-    const [recommendations, setRecommendations] = useState(false);
+    const signupPreferences = usePreferences();
 
     useEffect(() => {
         const { data } = supabase.auth.onAuthStateChange(
-            (event, session) => {
-                setSession(session);
+            (event, currentSession) => {
+
+                setSession(currentSession);
                 setLoading(false);
 
                 if (event === 'PASSWORD_RECOVERY') {
@@ -41,8 +131,8 @@ export default function Login({ children }) {
                 }
 
                 if (event === 'SIGNED_OUT') {
-                    setGuest(false);
                     setMode('login');
+                    setGuest(false);
                 }
             }
         );
@@ -50,17 +140,8 @@ export default function Login({ children }) {
         return () => data.subscription.unsubscribe();
     }, []);
 
-    function togglePreference(category, value) {
-        setPreferences(prev => ({
-            ...prev,
-            [category]: prev[category].includes(value)
-                ? prev[category].filter(item => item !== value)
-                : [...prev[category], value]
-        }));
-    }
-
-    function changeMode(nextMode) {
-        setMode(nextMode);
+    function changeMode(newMode) {
+        setMode(newMode);
         setMessage('');
         setPassword('');
     }
@@ -71,80 +152,87 @@ export default function Login({ children }) {
         setMessage('');
 
         try {
-            let result;
 
             if (mode === 'register') {
 
                 if (!name.trim()) {
-                    setMessage('Please enter your name.');
-                    return;
+                    throw new Error('Please enter your full name.');
                 }
 
-                if (Object.values(preferences).some(p => !p.length)) {
-                    setMessage('Select at least one preference from each category.');
-                    return;
+                if (!hasPreferences(signupPreferences.preferences)) {
+                    throw new Error(
+                        'Select at least one Mood, Climate and Vibe.'
+                    );
                 }
 
-                result = await supabase.auth.signUp({
-                    email,
+                const { error } = await supabase.auth.signUp({
+                    email: email.trim(),
                     password,
+
                     options: {
+                        emailRedirectTo: window.location.origin,
+
                         data: {
                             full_name: name.trim(),
-                            preferences,
-                            recommendations_enabled: recommendations
-                        },
-                        emailRedirectTo: window.location.origin
+                            preferences: signupPreferences.preferences,
+                            recommendations_enabled: signupPreferences.recommendations
+                        }
                     }
                 });
 
-                if (!result.error) {
-                    setMessage('Check your email to confirm your account.');
-                }
+                if (error) throw error;
+
+                changeMode('login');
+                setMessage(
+                    'Check your email to confirm your account.'
+                );
 
             } else if (mode === 'login') {
 
-                result = await supabase.auth.signInWithPassword({
-                    email,
-                    password
-                });
+                const { error } =
+                    await supabase.auth.signInWithPassword({
+                        email: email.trim(),
+                        password
+                    });
+
+                if (error) throw error;
 
             } else if (mode === 'forgot') {
 
-                result = await supabase.auth.resetPasswordForEmail(
-                    email,
-                    { redirectTo: window.location.origin }
-                );
+                const { error } =
+                    await supabase.auth.resetPasswordForEmail(
+                        email.trim(),
+                        {
+                            redirectTo: window.location.origin
+                        }
+                    );
 
-                if (!result.error) {
-                    setMessage('Check your email for the recovery link.');
-                }
+                if (error) throw error;
+
+                setMessage('Password recovery link sent.');
 
             } else if (mode === 'reset') {
 
-                result = await supabase.auth.updateUser({
-                    password
-                });
+                const { error } =
+                    await supabase.auth.updateUser({ password });
 
-                if (!result.error) {
-                    await supabase.auth.signOut();
-                    changeMode('login');
-                    setMessage('Password updated. Please sign in again.');
-                }
+                if (error) throw error;
+
+                changeMode('login');
+                await supabase.auth.signOut();
+
+                setMessage('Password updated. Please sign in.');
             }
 
-            if (result?.error) {
-                setMessage(result.error.message);
-            }
-
-        } catch {
-            setMessage('Something went wrong. Please try again.');
+        } catch (error) {
+            setMessage(error.message || 'Something went wrong.');
         } finally {
             setBusy(false);
         }
     }
 
     async function logout() {
+
         if (guest) {
             setGuest(false);
             changeMode('login');
@@ -162,46 +250,39 @@ export default function Login({ children }) {
         changeMode('login');
     }
 
-    if (loading) return <p>Loading Trekora...</p>;
+    if (loading) {
+        return <div className="trek-auth-loading">
+            Loading Trekora...
+        </div>;
+    }
+
+    if (session && mode !== 'reset' && !hasPreferences(session.user.user_metadata?.preferences)) {
+        return <CompleteProfile key={session.user.id} user={session.user} onSave={user =>
+            setSession(current => current?.user.id === user.id ? { ...current, user } : current)
+        } onLogout={logout} />;
+    }
 
     if ((session || guest) && mode !== 'reset') {
         return (
             <>
+                {typeof children === 'function' ? children(session?.user ?? null) : children}
+
                 <button
+                    className="trek-auth-logout"
                     onClick={logout}
-                    style={{
-                        position: 'fixed',
-                        bottom: '20px',
-                        right: '20px',
-                        zIndex: 9999,
-                        background: '#164c35',
-                        color: 'white',
-                        padding: '12px 24px',
-                        border: 'none',
-                        borderRadius: '8px',
-                        cursor: 'pointer'
-                    }}
                 >
                     {guest ? 'Sign In' : 'Logout'}
                 </button>
-
-                {children}
             </>
         );
     }
 
-    const titles = {
-        login: 'Welcome Back',
-        register: 'Create Your Account',
-        forgot: 'Forgot Password?',
-        reset: 'Set New Password'
-    };
-
     return (
-        <div className="login-page">
+        <div className="trek-auth">
 
-            <aside>
-                <span>Trekora.</span>
+            <div className="trek-auth-brand">
+
+                <h1>Trekora.</h1>
 
                 <h2>Your next adventure starts here.</h2>
 
@@ -209,22 +290,43 @@ export default function Login({ children }) {
                     Discover places. Find your people.
                     Travel together.
                 </p>
-            </aside>
 
-            <section>
-                <h1>{titles[mode]}</h1>
+            </div>
 
-                <form onSubmit={handleSubmit}>
+            <div className="trek-auth-panel">
+
+                <form
+                    className="trek-auth-form trek-account-card" data-mode={mode}
+                    onSubmit={handleSubmit}
+                >
+
+                    <h1>
+                        {{
+                            login: 'Welcome Back',
+                            register: 'Create Your Account',
+                            forgot: 'Forgot Password',
+                            reset: 'Reset Password'
+                        }[mode]}
+                    </h1>
+
+                    {['register', 'login'].includes(mode) && (
+                        <div className="trek-auth-switch" aria-label="Account options" role="group">
+                            {[['register', 'Create an Account'], ['login', 'Sign In']].map(([value, label]) =>
+                                <button type="button" key={value} aria-pressed={mode === value}
+                                    disabled={busy} onClick={() => changeMode(value)}>{label}</button>
+                            )}
+                        </div>
+                    )}
+
 
                     {mode === 'register' && (
                         <label>
                             Full Name
-
                             <input
                                 type="text"
+                                placeholder="Your full name"
                                 value={name}
                                 onChange={e => setName(e.target.value)}
-                                placeholder="Enter your name"
                                 required
                                 maxLength={80}
                             />
@@ -234,12 +336,11 @@ export default function Login({ children }) {
                     {mode !== 'reset' && (
                         <label>
                             Email Address
-
                             <input
                                 type="email"
+                                placeholder="Your email address"
                                 value={email}
                                 onChange={e => setEmail(e.target.value)}
-                                placeholder="Enter your email"
                                 required
                             />
                         </label>
@@ -247,84 +348,30 @@ export default function Login({ children }) {
 
                     {mode !== 'forgot' && (
                         <label>
-                            {mode === 'reset' ? 'New Password' : 'Password'}
+                            {mode === 'reset'
+                                ? 'New Password'
+                                : 'Password'}
 
                             <input
                                 type="password"
+                                placeholder="Your password"
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
-                                placeholder="Enter your password"
-                                required
                                 minLength={mode === 'login' ? 1 : 8}
+                                required
                             />
                         </label>
                     )}
 
                     {mode === 'register' && (
-                        <div className="travel-preferences">
-
-                            <h3>Discover Your Travel Personality</h3>
-                            <p>Select your travel preferences.</p>
-
-                            {Object.entries(preferenceOptions).map(
-                                ([category, options]) => (
-                                    <div
-                                        className="preference-category"
-                                        key={category}
-                                    >
-                                        <h4>{category.toUpperCase()}</h4>
-
-                                        <div className="preference-options">
-                                            {options.map(option => (
-                                                <button
-                                                    key={option}
-                                                    type="button"
-                                                    aria-pressed={
-                                                        preferences[category]
-                                                            .includes(option)
-                                                    }
-                                                    className={
-                                                        preferences[category]
-                                                            .includes(option)
-                                                            ? 'preference selected'
-                                                            : 'preference'
-                                                    }
-                                                    onClick={() =>
-                                                        togglePreference(
-                                                            category,
-                                                            option
-                                                        )
-                                                    }
-                                                >
-                                                    {option}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )
-                            )}
-
-                            <label className="recommendation-toggle">
-                                <input
-                                    type="checkbox"
-                                    checked={recommendations}
-                                    onChange={e =>
-                                        setRecommendations(e.target.checked)
-                                    }
-                                />
-
-                                Recommend travellers with similar preferences
-                            </label>
-
-                            <small>
-                                You can choose whether to participate in
-                                travel partner recommendations.
-                            </small>
-
-                        </div>
+                        <TravelPreferences {...signupPreferences} />
                     )}
 
-                    <button type="submit" disabled={busy}>
+                    <button
+                        className="trek-primary"
+                        type="submit"
+                        disabled={busy}
+                    >
                         {busy ? 'Please wait...' : {
                             login: 'Sign In',
                             register: 'Create Account',
@@ -333,17 +380,17 @@ export default function Login({ children }) {
                         }[mode]}
                     </button>
 
-                    {mode === 'login' && (
+                    {message && (
+                        <p className="trek-message" role="status">
+                            {message}
+                        </p>
+                    )}
+
+                    {['login', 'register'].includes(mode) ? (
                         <>
                             <button
                                 type="button"
-                                onClick={() => changeMode('register')}
-                            >
-                                Create an Account
-                            </button>
-
-                            <button
-                                type="button"
+                                className="trek-secondary"
                                 onClick={() => changeMode('forgot')}
                             >
                                 Forgot Password?
@@ -351,26 +398,30 @@ export default function Login({ children }) {
 
                             <button
                                 type="button"
+                                className="trek-secondary"
                                 onClick={() => setGuest(true)}
                             >
                                 Continue as Guest
                             </button>
-                        </>
-                    )}
 
-                    {mode !== 'login' && mode !== 'reset' && (
+                        </>
+
+                    ) : mode !== 'reset' && (
+
                         <button
                             type="button"
+                            className="trek-secondary"
                             onClick={() => changeMode('login')}
                         >
                             Back to Sign In
                         </button>
+
                     )}
 
                 </form>
 
-                <p role="status">{message}</p>
-            </section>
+            </div>
+
         </div>
     );
 }
