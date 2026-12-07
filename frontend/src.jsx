@@ -34,7 +34,7 @@ const featuredPages = [
   ['community', 'Share the trail', 'Draft a trip invite or jot down notes from your trek.', 'Open community'],
 ]
 
-function App({ user }) {
+function App({ user , logout}) {
   const matches = useSocialFeed(user ? loadMatches : emptyMatches, 60000)
   const unread = matches.data?.filter(item => item.unread).length || 0
   const socialPage = ['friends', 'groups'].includes(page)
@@ -66,6 +66,12 @@ function App({ user }) {
             <div>{morePages.map(path => link(path, pages[path][0]))}</div>
           </details>
           <a className="button outline" aria-current={page === 'plan' ? 'page' : undefined} href="/plan/">My plan {planRecord.loaded && <span>{plan.length}</span>}</a>
+        <button
+    className="trek-auth-logout"
+    onClick={logout}
+>
+    {user ? 'Logout' : 'Sign In'}
+</button>
         </nav>
       </header>
       <main className="shell">
@@ -156,4 +162,14 @@ function App({ user }) {
   )
 }
 
-createRoot(document.getElementById('root')).render(<Login>{user => <App key={user?.id || 'guest'} user={user} />}</Login>)
+createRoot(document.getElementById('root')).render(
+    <Login>
+        {(user, logout) => (
+            <App
+                key={user?.id || 'guest'}
+                user={user}
+                logout={logout}
+            />
+        )}
+    </Login>
+)

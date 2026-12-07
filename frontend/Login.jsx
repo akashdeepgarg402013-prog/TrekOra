@@ -265,14 +265,9 @@ export default function Login({ children }) {
     if ((session || guest) && mode !== 'reset') {
         return (
             <>
-                {typeof children === 'function' ? children(session?.user ?? null) : children}
-
-                <button
-                    className="trek-auth-logout"
-                    onClick={logout}
-                >
-                    {guest ? 'Sign In' : 'Logout'}
-                </button>
+                {typeof children === 'function'
+                ? children(session?.user ?? null, logout)
+                : children}
             </>
         );
     }
